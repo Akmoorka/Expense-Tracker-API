@@ -5,7 +5,9 @@
 - Python
 - Django
 - Django REST Framework
+- JWT (SimpleJWT)
 - SQLite
+- drf-spectacular (Swagger)
 ## Запуск
 # 1. Создать виртуальное окружение
 python -m venv venv
@@ -22,6 +24,9 @@ python manage.py createsuperuser
 
 # 5. Запустить сервер
 python manage.py runserver  
+
+## Документация
+http://127.0.0.1:8000/api/docs/
 
 ## Эндпоинты
 GET/POST /api/accounts/

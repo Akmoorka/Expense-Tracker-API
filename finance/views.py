@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.db.models import Sum, Q
 from django.db.models.functions import TruncMonth
+from .pagination import StandardPagination
 
 class AccountViewSet(viewsets.ModelViewSet):
     serializer_class = AccountSerializer
@@ -35,14 +36,32 @@ class CategoryViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+
 class TransactionViewSet(viewsets.ModelViewSet):
     serializer_class = TransactionSerializer
     permission_classes = [IsAuthenticated]
+    pagination_class = StandardPagination
 
     def get_queryset(self):
-        return Transaction.objects.filter(account__user=self.request.user)
+        qs = Transaction.objects.filter(account__user=self.request.user)
+        params = self.request.query_params
+        if params.get('account'):
+            qs = qs.filter(account_id=params['account'])
+        if params.get('category'):
+            qs = qs.filter(category_id=params['category'])
+        if params.get('kind'):
+            qs = qs.filter(kind=params['kind'])
+        if params.get('date_from'):
+            qs = qs.filter(date__gte=params['date_from'])
+        if params.get('date_to'):
+            qs = qs.filter(date__lte=params['date_to'])
+        return qs
 
     def perform_create(self, serializer):
+        account = serializer.validated_data.get('account')
+        if account.user != self.request.user:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Это не ваш счёт")
         serializer.save()
 
 class BudgetViewSet(viewsets.ModelViewSet):

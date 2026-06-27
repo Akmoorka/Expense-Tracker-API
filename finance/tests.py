@@ -78,3 +78,44 @@ class FinanceTests(TestCase):
         response = self.client1.get(f'/api/accounts/{self.account1.id}/')
         data = response.json()
         self.assertEqual(data['balance'], 1000)
+        
+        
+def test_kind_mismatch_returns_400(self):
+    category = Category.objects.create(
+        user=self.user1, name='Зарплата', kind='income'
+    )
+    response = self.client1.post('/api/transactions/', {
+        'account': self.account1.id,
+        'category': category.id,
+        'amount': '500.00',
+        'kind': 'expense',  # не совпадает с категорией
+        'date': '2026-06-01',
+    })
+    self.assertEqual(response.status_code, 400)
+
+def test_by_category_report(self):
+    category = Category.objects.create(
+        user=self.user1, name='Еда', kind='expense'
+    )
+    Transaction.objects.create(
+        account=self.account1, category=category,
+        amount=500, kind='expense', date='2026-06-01'
+    )
+    response = self.client1.get('/api/reports/by-category/?month=2026-06')
+    self.assertEqual(response.status_code, 200)
+
+def test_budget_over(self):
+    from .models import Budget
+    category = Category.objects.create(
+        user=self.user1, name='Еда', kind='expense'
+    )
+    Budget.objects.create(
+        user=self.user1, category=category,
+        month='2026-06-01', limit=1000
+    )
+    Transaction.objects.create(
+        account=self.account1, category=category,
+        amount=1200, kind='expense', date='2026-06-01'
+    )
+    response = self.client1.get('/api/reports/budget/?month=2026-06')
+    self.assertEqual(response.json()[0]['over'], True)
