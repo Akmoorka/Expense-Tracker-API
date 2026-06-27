@@ -6,7 +6,7 @@
 - Django
 - Django REST Framework
 - JWT (SimpleJWT)
-- SQLite
+- PostgreSQL
 - drf-spectacular (Swagger)
 ## Запуск
 # 1. Создать виртуальное окружение
