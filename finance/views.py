@@ -87,7 +87,8 @@ class ReportByCategoryView(APIView):
             kind='expense'
         )
         if month:
-            qs = qs.filter(date__startswith=month)
+            year, m = month.split('-')
+            qs = qs.filter(date__year=year, date__month=m)
 
         data = (
             qs.values('category__name')
@@ -125,7 +126,8 @@ class ReportBudgetView(APIView):
                 kind='expense'
             )
             if month:
-                qs = qs.filter(date__startswith=month)
+                year, m = month.split('-')
+                qs = qs.filter(date__year=year, date__month=m)
 
             spent = qs.aggregate(total=Sum('amount'))['total'] or 0
             remaining = budget.limit - spent
