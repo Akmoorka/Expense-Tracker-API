@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from django.db.models import Sum, Q
 from django.db.models.functions import TruncMonth
 from .pagination import StandardPagination
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from .serializers import RegisterSerializer
 
 class AccountViewSet(viewsets.ModelViewSet):

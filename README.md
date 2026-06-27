@@ -47,12 +47,12 @@ POSTGRES_HOST=localhost
 
 POSTGRES_PORT=5432
 
-5. Примени миграции:
+5. Применить миграцию:
 ```bash
 python manage.py migrate
 ```
 
-6. Запусти сервер:
+6. Запустить сервер:
 ```bash
 python manage.py runserver
 ```
