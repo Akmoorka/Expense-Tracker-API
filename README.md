@@ -1,54 +1,100 @@
-Личный финансовый трекер. Пользователь заводит счета и категории,
-записывает доходы/расходы, ставит месячные бюджеты и смотрит отчёты. Данные строго
-приватные — каждый видит только своё.
+# Finance API — Учёт личных финансов
+
+## Описание
+REST API для учёта личных финансов. Пользователь заводит счета и категории,
+записывает доходы/расходы, ставит месячные бюджеты и смотрит отчёты.
+
 ## Стек
-- Python
-- Django
+- Python 3.12
+- Django 6.0
 - Django REST Framework
 - JWT (SimpleJWT)
 - PostgreSQL
 - drf-spectacular (Swagger)
+- Whitenoise
+
 ## Запуск
-# 1. Создать виртуальное окружение
+
+1. Клонируем репозиторий:
+```bash
+git clone https://github.com/Akmoorka/Expense-Tracker-API.git
+cd Expense-Tracker-API
+```
+
+2. Создать виртуальное окружение:
+```bash
 python -m venv venv
 venv\Scripts\activate
+```
 
-# 2. Установить
-pip install django djangorestframework
+3. Установиьь зависимости:
+```bash
+pip install -r requirements.txt
+```
 
-# 3. Применить миграции
+4. Создай `.env` файл:
+SECRET_KEY=твой_секретный_ключ
+
+DEBUG=True
+
+POSTGRES_NAME=finance_db
+
+POSTGRES_USER=postgres
+
+POSTGRES_PASSWORD=твой_пароль
+
+POSTGRES_HOST=localhost
+
+POSTGRES_PORT=5432
+
+5. Примени миграции:
+```bash
 python manage.py migrate
+```
 
-# 4. Создать пользователя
-python manage.py createsuperuser
+6. Запусти сервер:
+```bash
+python manage.py runserver
+```
 
-# 5. Запустить сервер
-python manage.py runserver  
-
-## Документация
+## Документация Swagger
 http://127.0.0.1:8000/api/docs/
 
 ## Эндпоинты
-GET/POST /api/accounts/
-GET /api/accounts/{id}/
-GET/POST /api/categories/
-GET/POST /api/transactions/?account=&category=&kind=&date_from=&date_to=м
-GET/POST /api/budgets/
-GET /api/reports/by-category/?month=YYYY-MM 
-GET /api/reports/monthly/           
-GET /api/reports/budget/?month=YYYY-MM
-## Примеры запросов
-POST /api/transactions/
-{ "account": 1, 
-"category": 4, 
-"amount": "1500.00",
-"kind": "expense",
-"date": "2026-06-20",
-"note": "Продукты" 
-}
-## Отчёт по категориям:
-GET /api/reports/by-category/?month=2026-06
 
-## Тесты
+| Метод | URL | Описание |
+|-------|-----|----------|
+| POST | /api/register/ | Регистрация |
+| POST | /api/token/ | Получить JWT токен |
+| POST | /api/token/refresh/ | Обновить токен |
+| GET/POST | /api/accounts/ | Счета |
+| GET/POST | /api/categories/ | Категории |
+| GET/POST | /api/transactions/ | Транзакции |
+| GET/POST | /api/budgets/ | Бюджеты |
+| GET | /api/reports/by-category/?month=YYYY-MM | Расходы по категориям |
+| GET | /api/reports/monthly/ | Динамика по месяцам |
+| GET | /api/reports/budget/?month=YYYY-MM | Бюджет и факт |
 
-python manage.py test finance
+## Примеры curl
+
+### Регистрация
+```bash
+curl -X POST http://127.0.0.1:8000/api/register/ \
+  -H "Content-Type: application/json" \
+  -d '{"username":"user1","password":"pass1234"}'
+```
+
+### Получить токен
+```bash
+curl -X POST http://127.0.0.1:8000/api/token/ \
+  -H "Content-Type: application/json" \
+  -d '{"username":"user1","password":"pass1234"}'
+```
+
+### Создать счёт
+```bash
+curl -X POST http://127.0.0.1:8000/api/accounts/ \
+  -H "Authorization: Bearer <токен>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Карта","currency":"KGS"}'
+```

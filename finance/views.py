@@ -13,6 +13,8 @@ from rest_framework.response import Response
 from django.db.models import Sum, Q
 from django.db.models.functions import TruncMonth
 from .pagination import StandardPagination
+from rest_framework.permissions import AllowAny
+from .serializers import RegisterSerializer
 
 class AccountViewSet(viewsets.ModelViewSet):
     serializer_class = AccountSerializer
@@ -137,3 +139,14 @@ class ReportBudgetView(APIView):
             })
 
         return Response(result)
+    
+
+class RegisterView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = RegisterSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'Пользователь создан'}, status=201)
+        return Response(serializer.errors, status=400)
