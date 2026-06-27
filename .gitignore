@@ -1,3 +1,6 @@
 # Секрет
 .env
 .env.exemple
+__init__.py/
+venv/
+__pycache__/
